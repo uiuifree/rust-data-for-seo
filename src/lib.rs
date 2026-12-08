@@ -36,11 +36,14 @@
 //!
 //! # Response handling
 //!
-//! Every call returns [`DataForSeoApiResponse`], whose success value wraps the
+//! Every typed call returns [`DataForSeoApiResponse`], whose success value wraps the
 //! standard DataForSEO envelope. Use [`DataForSeoApiResponseData::results`],
 //! [`DataForSeoApiResponseData::tasks`], or
 //! [`DataForSeoApiResponseData::first_result`] to reach the payload without
 //! unwrapping nested `Option`s.
+//!
+//! [`DataForSeoClient::get_raw`] and [`DataForSeoClient::post_raw`] call any path and
+//! return the whole answer as `serde_json::Value` instead.
 //!
 //! # Sandbox
 //!
@@ -133,7 +136,7 @@ impl std::fmt::Debug for DataForSeoClient {
     }
 }
 
-/// Result alias returned by every API method.
+/// Result alias returned by every typed API method.
 pub type DataForSeoApiResponse<R> = Result<entity::DataForSeoApiResponseData<R>, DataForSeoError>;
 
 impl DataForSeoClient {
@@ -141,10 +144,9 @@ impl DataForSeoClient {
         format!("{}{}", self.base_url, path)
     }
 
-    async fn read_response<R>(response: reqwest::Response) -> DataForSeoApiResponse<R>
-    where
-        R: for<'de> serde::Deserialize<'de>,
-    {
+    /// Reads the body as JSON. A body that is not JSON is an `Http` error, and an HTTP error
+    /// status with a JSON body is an `Api` error.
+    async fn read_value(response: reqwest::Response) -> Result<Value, DataForSeoError> {
         let status = response.status().as_u16();
         let body = match response.text().await {
             Ok(v) => v,
@@ -159,6 +161,14 @@ impl DataForSeoClient {
         if status >= 400 {
             return Err(DataForSeoApiError::from_envelope(status, &value, body).into());
         }
+        Ok(value)
+    }
+
+    async fn read_response<R>(response: reqwest::Response) -> DataForSeoApiResponse<R>
+    where
+        R: for<'de> serde::Deserialize<'de>,
+    {
+        let value = Self::read_value(response).await?;
 
         match serde_json::from_value::<entity::DataForSeoApiResponseData<R>>(value.clone()) {
             Ok(v) => Ok(v),
@@ -169,18 +179,43 @@ impl DataForSeoClient {
         }
     }
 
+    /// A path that does not start with `/` would be joined to the host of the base URL.
+    fn check_path(path: &str) -> Result<(), DataForSeoError> {
+        if path.starts_with('/') {
+            return Ok(());
+        }
+        Err(DataForSeoSystemError::new(format!("path must start with '/': {path:?}")).into())
+    }
+
+    fn get_request(&self, path: &str) -> reqwest::RequestBuilder {
+        self.http
+            .get(self.endpoint(path))
+            .header("Authorization", format!("Basic {}", self.token))
+    }
+
+    fn post_request<P: serde::Serialize + ?Sized>(
+        &self,
+        path: &str,
+        body: &P,
+    ) -> reqwest::RequestBuilder {
+        self.http
+            .post(self.endpoint(path))
+            .header("Authorization", format!("Basic {}", self.token))
+            .json(body)
+    }
+
+    async fn send(request: reqwest::RequestBuilder) -> Result<reqwest::Response, DataForSeoError> {
+        request
+            .send()
+            .await
+            .map_err(|e| DataForSeoSystemError::new(format!("request failed: {e}")).into())
+    }
+
     pub(crate) async fn http_get<R>(&self, path: &str) -> DataForSeoApiResponse<R>
     where
         R: for<'de> serde::Deserialize<'de>,
     {
-        let request = self
-            .http
-            .get(self.endpoint(path))
-            .header("Authorization", format!("Basic {}", self.token));
-        match request.send().await {
-            Ok(response) => Self::read_response(response).await,
-            Err(e) => Err(DataForSeoSystemError::new(format!("request failed: {e}")).into()),
-        }
+        Self::read_response(Self::send(self.get_request(path)).await?).await
     }
 
     pub(crate) async fn http_post<P, R>(&self, path: &str, body: &P) -> DataForSeoApiResponse<R>
@@ -188,14 +223,33 @@ impl DataForSeoClient {
         P: serde::Serialize,
         R: for<'de> serde::Deserialize<'de>,
     {
-        let request = self
-            .http
-            .post(self.endpoint(path))
-            .header("Authorization", format!("Basic {}", self.token))
-            .json(body);
-        match request.send().await {
-            Ok(response) => Self::read_response(response).await,
-            Err(e) => Err(DataForSeoSystemError::new(format!("request failed: {e}")).into()),
-        }
+        Self::read_response(Self::send(self.post_request(path, body)).await?).await
+    }
+
+    /// Sends a GET to `path` (such as `/v3/appendix/user_data`) and returns the whole answer
+    /// as JSON, so fields this crate has no type for are kept. The text itself is not kept:
+    /// object keys come back sorted and numbers are read as `serde_json` reads them.
+    ///
+    /// An HTTP error status is an error, as for the typed methods. A `200` answer is returned
+    /// even when its `status_code` or a task's `status_code` reports an error: check them in
+    /// the JSON.
+    ///
+    /// `path` must start with `/`; otherwise a `System` error is returned and nothing is sent,
+    /// so the credentials cannot go to another host.
+    pub async fn get_raw(&self, path: &str) -> Result<Value, DataForSeoError> {
+        Self::check_path(path)?;
+        Self::read_value(Self::send(self.get_request(path)).await?).await
+    }
+
+    /// Sends a POST of `body` as JSON to `path` (such as `/v3/serp/google/organic/task_post`)
+    /// and returns the whole answer as JSON. `path`, the answer and errors are as in
+    /// [`DataForSeoClient::get_raw`].
+    pub async fn post_raw<P: serde::Serialize + ?Sized>(
+        &self,
+        path: &str,
+        body: &P,
+    ) -> Result<Value, DataForSeoError> {
+        Self::check_path(path)?;
+        Self::read_value(Self::send(self.post_request(path, body)).await?).await
     }
 }

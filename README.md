@@ -74,12 +74,37 @@ async fn example(client: &DataForSeoClient) -> Result<(), data_for_seo::error::D
 
 ### Response helpers
 
-Every call returns `DataForSeoApiResponse<T>` (= `Result<DataForSeoApiResponseData<T>, DataForSeoError>`). The response data exposes:
+Every typed call returns `DataForSeoApiResponse<T>` (= `Result<DataForSeoApiResponseData<T>, DataForSeoError>`). The response data exposes:
 
 - `response.tasks()` — all tasks as a slice (never panics on `null`)
 - `response.results()` / `response.into_results()` — iterate every result of every task
 - `response.first_result()` — first result across all tasks
 - `task.results()`, `task.is_success()`, `task.task_status()` — per-task access
+
+### Raw JSON
+
+`get_raw` and `post_raw` send a request to any path and return the answer as
+`serde_json::Value`, with every field DataForSEO sent. Use them to store whole answers,
+or for an endpoint or field this crate has no type for yet. The JSON text itself is not
+kept (object keys come back sorted):
+
+```rust
+use data_for_seo::DataForSeoClient;
+use serde_json::json;
+
+let client = DataForSeoClient::from_env()?;
+let user = client.get_raw("/v3/appendix/user_data").await?;
+let posted = client
+    .post_raw(
+        "/v3/serp/google/organic/task_post",
+        &json!([{"keyword": "rust", "location_code": 2392, "language_code": "ja", "tag": "k1"}]),
+    )
+    .await?;
+```
+
+An HTTP error status is returned as an error, as for the typed methods. Errors that
+DataForSEO reports inside a `200` answer (the `status_code` of the answer or of a task)
+stay in the JSON, so check them there.
 
 ### Credentials
 

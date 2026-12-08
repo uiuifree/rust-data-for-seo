@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `DataForSeoClient::get_raw` and `post_raw`: send a GET or a POST to any path and return the answer as `serde_json::Value`, with every field. An HTTP error status is an error as for the typed methods; errors inside a `200` answer stay in the JSON.
+
 ## 0.5.0 (2026-11-11)
 
 ### Breaking changes
