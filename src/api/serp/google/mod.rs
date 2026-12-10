@@ -91,6 +91,20 @@ impl SerpApiGoogle<'_> {
             .http_get(format!("/v3/serp/google/organic/task_get/advanced/{id}").as_str())
             .await
     }
+    /// Same as [`Self::organic_task_get_advanced`], with `resolve_goto_urls` sent as a query parameter to
+    /// resolve goto redirect URLs of a high-priority task posted without it.
+    /// <https://docs.dataforseo.com/v3/serp/google/organic/task_get/advanced/>
+    pub async fn organic_task_get_advanced_with_resolve_goto_urls(
+        &self,
+        id: &str,
+        resolve_goto_urls: bool,
+    ) -> DataForSeoApiResponse<SerpApiGoogleOrganicTaskAdvanced> {
+        self.client
+            .http_get(&format!(
+                "/v3/serp/google/organic/task_get/advanced/{id}?resolve_goto_urls={resolve_goto_urls}"
+            ))
+            .await
+    }
     /// <https://docs.dataforseo.com/v3/serp/google/organic/task_get/regular/>
     pub async fn organic_task_get_regular(
         &self,
@@ -98,6 +112,20 @@ impl SerpApiGoogle<'_> {
     ) -> DataForSeoApiResponse<SerpApiGoogleOrganicTaskRegular> {
         self.client
             .http_get(format!("/v3/serp/google/organic/task_get/regular/{id}").as_str())
+            .await
+    }
+    /// Same as [`Self::organic_task_get_regular`], with `resolve_goto_urls` sent as a query parameter to
+    /// resolve goto redirect URLs of a high-priority task posted without it.
+    /// <https://docs.dataforseo.com/v3/serp/google/organic/task_get/regular/>
+    pub async fn organic_task_get_regular_with_resolve_goto_urls(
+        &self,
+        id: &str,
+        resolve_goto_urls: bool,
+    ) -> DataForSeoApiResponse<SerpApiGoogleOrganicTaskRegular> {
+        self.client
+            .http_get(&format!(
+                "/v3/serp/google/organic/task_get/regular/{id}?resolve_goto_urls={resolve_goto_urls}"
+            ))
             .await
     }
     /// <https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/>
@@ -154,6 +182,14 @@ pub struct SerpApiGoogleOrganicTaskPostRequest {
     /// Task execution priority: 1 (normal) or 2 (high).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<i32>,
+    /// Resolves goto redirect URLs in the SERP. Defaults to `true` for priority 1 tasks and
+    /// `false` for priority 2 tasks; adds up to 40 seconds to high-priority tasks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resolve_goto_urls: Option<bool>,
+    /// Detects and restores poisoned SERPs; restored results have `from_web` in `checks`.
+    /// Costs one more SERP page and cannot be combined with `udm=web` or `udm=14`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resolve_poisoned_results: Option<bool>,
     /// Depth.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub depth: Option<i32>,

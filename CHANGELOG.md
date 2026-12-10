@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- SERP Google: `resolve_goto_urls` on the Organic, News, Local Finder and Search by Image requests, and `resolve_poisoned_results` on the Organic request.
+- SERP Google: `*_task_get_advanced_with_resolve_goto_urls` for Organic, News, Local Finder and Search by Image, and `organic_task_get_regular_with_resolve_goto_urls`, which send `resolve_goto_urls` as a query parameter.
+
+### Deprecated
+
+- `SerpApiYoutube::organic_tasks_fixed`: removed from the DataForSEO OpenAPI specification.
+
 ## [0.5.1] - 2026-12-08
 
 ### Added
