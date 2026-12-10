@@ -39,6 +39,7 @@ impl SerpApiYoutube<'_> {
             .await
     }
     /// <https://docs.dataforseo.com/v3/serp/youtube/organic/tasks_fixed/>
+    #[deprecated(note = "removed from the DataForSEO OpenAPI specification on 2026-11-22")]
     pub async fn organic_tasks_fixed(
         &self,
     ) -> crate::DataForSeoApiResponse<crate::SerpApiTaskReadyResult> {
