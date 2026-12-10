@@ -146,7 +146,7 @@ dependencies = [
 
 [[package]]
 name = "data-for-seo"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "base64",
  "dotenvy",

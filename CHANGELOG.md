@@ -1,10 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.2] - 2026-12-10
 
 ### Added
 
-- SERP Google: `resolve_goto_urls` on the Organic, News, Local Finder and Search by Image requests, and `resolve_poisoned_results` on the Organic request.
+- SERP Google: `resolve_goto_urls` on the Organic, News, Local Finder and Search by Image requests, and `resolve_poisoned_results` on the Organic request. Code that builds these request structs with a struct literal needs `..Default::default()`; `new()` is unaffected.
 - SERP Google: `*_task_get_advanced_with_resolve_goto_urls` for Organic, News, Local Finder and Search by Image, and `organic_task_get_regular_with_resolve_goto_urls`, which send `resolve_goto_urls` as a query parameter.
 
 ### Deprecated
