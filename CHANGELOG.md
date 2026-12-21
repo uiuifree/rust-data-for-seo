@@ -1,17 +1,17 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.0] - 2026-12-22
 
-### Breaking changes
+### Changed
 
-- New public fields on `SerpApiGoogleAiModeLiveRequest`, `SerpApiGoogleAiModeTaskPostRequest` (`expand_citations`) and `AiOptimizationLlmMentionsTarget` (`url`, `include_subpaths`). Code that builds them with a struct literal needs `..Default::default()`; `new()` and the target constructors are unaffected.
+- **Breaking:** New public fields on `SerpApiGoogleAiModeLiveRequest` and `SerpApiGoogleAiModeTaskPostRequest` (`expand_citations`), and on `AiOptimizationLlmMentionsTarget` (`url`, `include_subpaths`). Code that builds them with a struct literal listing every field needs the new fields or `..Default::default()`; `new()` and the target constructors are unaffected.
 
 ### Added
 
 - SERP Google Web Mode (the "Web" tab of Google): `web_mode_task_post`, `web_mode_tasks_ready`, `web_mode_task_get_advanced`, `web_mode_task_get_regular`, `web_mode_task_get_html`, `web_mode_live_advanced`, `web_mode_live_regular`, `web_mode_live_html`, and `web_mode_task_get_{advanced,regular}_with_resolve_goto_urls`, with the request `SerpApiGoogleWebModeTaskPostRequest`. Results use the Google Organic result types.
 - Appendix: `goto_url_converter`, which converts Google goto redirect URLs into their destination URLs.
 - SERP Google AI Mode: `expand_citations` on `SerpApiGoogleAiModeLiveRequest` (Live HTML) and `SerpApiGoogleAiModeTaskPostRequest`.
-- LLM Mentions: URL targets with `AiOptimizationLlmMentionsTarget::url` and the `url` and `include_subpaths` fields.
+- LLM Mentions: URL targets with `AiOptimizationLlmMentionsTarget::url` and the `url` and `include_subpaths` fields. The URL must be absolute (e.g. `https://example.com/page`).
 
 ### Deprecated
 
