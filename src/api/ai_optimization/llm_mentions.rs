@@ -290,7 +290,7 @@ pub struct AiOptimizationLlmMentionsTarget {
     /// Target keyword (max 250 characters).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub keyword: Option<String>,
-    /// Target page URL, without `https://` and `www.`.
+    /// Target page as an absolute URL (e.g. `https://example.com/page`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     /// Whether a URL target also matches the pages under its path (default: `false`).
@@ -327,7 +327,7 @@ impl AiOptimizationLlmMentionsTarget {
         }
     }
 
-    /// Creates a URL target (without `https://` and `www.`).
+    /// Creates a URL target from an absolute URL (e.g. `https://example.com/page`).
     pub fn url(url: &str) -> AiOptimizationLlmMentionsTarget {
         AiOptimizationLlmMentionsTarget {
             url: Some(url.to_string()),
