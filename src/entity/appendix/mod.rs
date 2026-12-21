@@ -45,6 +45,16 @@ pub struct AppendixApiUserDataMoney {
     pub statistics: Option<Value>,
 }
 
+/// One goto redirect URL and the destination it points to.
+/// See <https://docs.dataforseo.com/v3/appendix/goto_url_converter/>.
+#[derive(Debug, Default, Serialize, Deserialize, Clone)]
+pub struct AppendixApiGotoUrlConverterResult {
+    /// The goto redirect URL sent in the request.
+    pub goto: Option<String>,
+    /// Destination URL; `None` when the redirect cannot be resolved (e.g. an expired link).
+    pub url: Option<String>,
+}
+
 /// An API error code.
 /// See <https://docs.dataforseo.com/v3/appendix/errors/>.
 #[derive(Debug, Default, serde::Serialize, serde::Deserialize, Clone)]

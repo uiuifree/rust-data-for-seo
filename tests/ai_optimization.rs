@@ -336,3 +336,18 @@ mod live {
         println!("{res:?}");
     }
 }
+
+#[test]
+fn llm_mentions_url_target_serializes_url_and_include_subpaths() {
+    let mut target = data_for_seo::AiOptimizationLlmMentionsTarget::url("dataforseo.com/blog");
+    assert_eq!(
+        serde_json::to_value(&target).unwrap(),
+        serde_json::json!({"url": "dataforseo.com/blog"})
+    );
+
+    target.include_subpaths = Some(true);
+    assert_eq!(
+        serde_json::to_value(&target).unwrap(),
+        serde_json::json!({"url": "dataforseo.com/blog", "include_subpaths": true})
+    );
+}

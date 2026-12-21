@@ -57,6 +57,9 @@ impl AppDataApiApple<'_> {
 
     /// Lists completed App Searches tasks.
     /// See <https://docs.dataforseo.com/v3/app_data/apple/app_searches/tasks_ready/>.
+    #[deprecated(
+        note = "removed from the DataForSEO OpenAPI specification on 2026-12-20; use `AppDataApi::tasks_ready`"
+    )]
     pub async fn app_searches_tasks_ready(
         &self,
     ) -> DataForSeoApiResponse<AppDataApiTaskReadyResult> {
@@ -91,6 +94,9 @@ impl AppDataApiApple<'_> {
 
     /// Lists completed App List tasks.
     /// See <https://docs.dataforseo.com/v3/app_data/apple/app_list/tasks_ready/>.
+    #[deprecated(
+        note = "removed from the DataForSEO OpenAPI specification on 2026-12-20; use `AppDataApi::tasks_ready`"
+    )]
     pub async fn app_list_tasks_ready(&self) -> DataForSeoApiResponse<AppDataApiTaskReadyResult> {
         self.client
             .http_get("/v3/app_data/apple/app_list/tasks_ready")
@@ -123,6 +129,9 @@ impl AppDataApiApple<'_> {
 
     /// Lists completed App Info tasks.
     /// See <https://docs.dataforseo.com/v3/app_data/apple/app_info/tasks_ready/>.
+    #[deprecated(
+        note = "removed from the DataForSEO OpenAPI specification on 2026-12-20; use `AppDataApi::tasks_ready`"
+    )]
     pub async fn app_info_tasks_ready(&self) -> DataForSeoApiResponse<AppDataApiTaskReadyResult> {
         self.client
             .http_get("/v3/app_data/apple/app_info/tasks_ready")
@@ -155,6 +164,9 @@ impl AppDataApiApple<'_> {
 
     /// Lists completed App Reviews tasks.
     /// See <https://docs.dataforseo.com/v3/app_data/apple/app_reviews/tasks_ready/>.
+    #[deprecated(
+        note = "removed from the DataForSEO OpenAPI specification on 2026-12-20; use `AppDataApi::tasks_ready`"
+    )]
     pub async fn app_reviews_tasks_ready(
         &self,
     ) -> DataForSeoApiResponse<AppDataApiTaskReadyResult> {

@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Breaking changes
+
+- New public fields on `SerpApiGoogleAiModeLiveRequest`, `SerpApiGoogleAiModeTaskPostRequest` (`expand_citations`) and `AiOptimizationLlmMentionsTarget` (`url`, `include_subpaths`). Code that builds them with a struct literal needs `..Default::default()`; `new()` and the target constructors are unaffected.
+
+### Added
+
+- SERP Google Web Mode (the "Web" tab of Google): `web_mode_task_post`, `web_mode_tasks_ready`, `web_mode_task_get_advanced`, `web_mode_task_get_regular`, `web_mode_task_get_html`, `web_mode_live_advanced`, `web_mode_live_regular`, `web_mode_live_html`, and `web_mode_task_get_{advanced,regular}_with_resolve_goto_urls`, with the request `SerpApiGoogleWebModeTaskPostRequest`. Results use the Google Organic result types.
+- Appendix: `goto_url_converter`, which converts Google goto redirect URLs into their destination URLs.
+- SERP Google AI Mode: `expand_citations` on `SerpApiGoogleAiModeLiveRequest` (Live HTML) and `SerpApiGoogleAiModeTaskPostRequest`.
+- LLM Mentions: URL targets with `AiOptimizationLlmMentionsTarget::url` and the `url` and `include_subpaths` fields.
+
+### Deprecated
+
+- App Data `app_info_tasks_ready`, `app_list_tasks_ready` and `app_searches_tasks_ready` for Google and Apple, and Apple `app_reviews_tasks_ready`: removed from the DataForSEO OpenAPI specification. Use `AppDataApi::tasks_ready`.
+- Keywords Data Bing `keywords_for_keywords_tasks_ready`, `keywords_for_site_tasks_ready` and `search_volume_tasks_ready`, and Google Ads `ad_traffic_by_keywords_tasks_ready`: removed from the DataForSEO OpenAPI specification.
+
 ## [0.5.2] - 2026-12-10
 
 ### Added
