@@ -117,6 +117,9 @@ pub struct SerpApiGoogleAiModeLiveRequest {
     /// Browser screen resolution ratio.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub browser_screen_resolution_ratio: Option<i32>,
+    /// Returns the HTML of the expanded citation bar (default: `false`). Live HTML only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expand_citations: Option<bool>,
     /// User-defined identifier echoed back on the result.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<String>,
@@ -176,6 +179,9 @@ pub struct SerpApiGoogleAiModeTaskPostRequest {
     /// Browser screen resolution ratio.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub browser_screen_resolution_ratio: Option<i32>,
+    /// Returns the HTML of the expanded citation bar in HTML results (default: `false`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expand_citations: Option<bool>,
     /// User-defined task identifier.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<String>,

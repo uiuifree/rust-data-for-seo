@@ -21,6 +21,7 @@ impl KeywordsDataApiGoogle<'_> {
             .await
     }
     /// Lists completed Ad Traffic By Keywords tasks ready to be collected.
+    #[deprecated(note = "removed from the DataForSEO OpenAPI specification on 2026-12-20")]
     pub async fn ad_traffic_by_keywords_tasks_ready(
         &self,
     ) -> DataForSeoApiResponse<KeywordsDataApiTaskReadyResult> {

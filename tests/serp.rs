@@ -390,3 +390,32 @@ fn deserialize_google_finance_ticker_search_advanced() {
         other => panic!("expected market_index, got {other:?}"),
     }
 }
+
+#[test]
+fn ai_mode_requests_send_expand_citations() {
+    let mut live = data_for_seo::SerpApiGoogleAiModeLiveRequest::new("en".to_string(), 2840);
+    let mut task = data_for_seo::SerpApiGoogleAiModeTaskPostRequest::new("seo");
+    assert!(
+        serde_json::to_value(&live)
+            .unwrap()
+            .get("expand_citations")
+            .is_none()
+    );
+    assert!(
+        serde_json::to_value(&task)
+            .unwrap()
+            .get("expand_citations")
+            .is_none()
+    );
+
+    live.expand_citations = Some(true);
+    task.expand_citations = Some(true);
+    assert_eq!(
+        serde_json::to_value(&live).unwrap()["expand_citations"],
+        serde_json::json!(true)
+    );
+    assert_eq!(
+        serde_json::to_value(&task).unwrap()["expand_citations"],
+        serde_json::json!(true)
+    );
+}

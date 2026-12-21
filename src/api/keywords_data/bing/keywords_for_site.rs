@@ -18,6 +18,7 @@ impl KeywordsDataApiBing<'_> {
             .await
     }
     /// Lists completed Keywords For Site tasks ready to be collected.
+    #[deprecated(note = "removed from the DataForSEO OpenAPI specification on 2026-12-20")]
     pub async fn keywords_for_site_tasks_ready(
         &self,
     ) -> DataForSeoApiResponse<KeywordsDataApiTaskReadyResult> {

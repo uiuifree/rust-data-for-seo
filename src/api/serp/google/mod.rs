@@ -10,6 +10,7 @@ mod local_finder;
 mod maps;
 mod news;
 mod search_by_image;
+mod web_mode;
 
 pub use ads_advertisers::*;
 pub use ads_search::*;
@@ -23,6 +24,7 @@ pub use local_finder::*;
 pub use maps::*;
 pub use news::*;
 pub use search_by_image::*;
+pub use web_mode::*;
 
 use crate::api::serp::SerpApi;
 use crate::entity::{

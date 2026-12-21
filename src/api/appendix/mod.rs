@@ -40,6 +40,16 @@ impl AppendixApi<'_> {
             .http_post("/v3/appendix/webhook_resend", &data)
             .await
     }
+    /// Converts Google goto redirect URLs found in SERPs into their destination URLs.
+    /// See <https://docs.dataforseo.com/v3/appendix/goto_url_converter/>.
+    pub async fn goto_url_converter(
+        &self,
+        data: Vec<AppendixApiGotoUrlConverterPost>,
+    ) -> crate::DataForSeoApiResponse<crate::entity::AppendixApiGotoUrlConverterResult> {
+        self.client
+            .http_post("/v3/appendix/goto_url_converter", &data)
+            .await
+    }
 }
 
 /// Request body for `appendix/webhook_resend`.
@@ -54,5 +64,26 @@ impl AppendixApiWebhookResendPost {
     /// Creates a request for the given task.
     pub fn new<T: Into<String>>(id: T) -> Self {
         AppendixApiWebhookResendPost { id: id.into() }
+    }
+}
+
+/// Request body for `appendix/goto_url_converter`.
+/// See <https://docs.dataforseo.com/v3/appendix/goto_url_converter/>.
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize, Clone)]
+pub struct AppendixApiGotoUrlConverterPost {
+    /// Google goto redirect URLs to resolve (up to 100).
+    pub goto_urls: Vec<String>,
+    /// User-defined task identifier (max 255 characters).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tag: Option<String>,
+}
+
+impl AppendixApiGotoUrlConverterPost {
+    /// Creates a request for the given goto redirect URLs.
+    pub fn new(goto_urls: Vec<String>) -> Self {
+        AppendixApiGotoUrlConverterPost {
+            goto_urls,
+            ..Default::default()
+        }
     }
 }

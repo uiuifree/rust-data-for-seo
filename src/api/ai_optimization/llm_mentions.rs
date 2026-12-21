@@ -290,6 +290,12 @@ pub struct AiOptimizationLlmMentionsTarget {
     /// Target keyword (max 250 characters).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub keyword: Option<String>,
+    /// Target page as an absolute URL (e.g. `https://example.com/page`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    /// Whether a URL target also matches the pages under its path (default: `false`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_subpaths: Option<bool>,
     /// Whether to `"include"` or `"exclude"` this entity.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub search_filter: Option<String>,
@@ -317,6 +323,14 @@ impl AiOptimizationLlmMentionsTarget {
     pub fn keyword(keyword: &str) -> AiOptimizationLlmMentionsTarget {
         AiOptimizationLlmMentionsTarget {
             keyword: Some(keyword.to_string()),
+            ..Default::default()
+        }
+    }
+
+    /// Creates a URL target from an absolute URL (e.g. `https://example.com/page`).
+    pub fn url(url: &str) -> AiOptimizationLlmMentionsTarget {
+        AiOptimizationLlmMentionsTarget {
+            url: Some(url.to_string()),
             ..Default::default()
         }
     }
